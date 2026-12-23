@@ -1,0 +1,29 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: campus_lending
+      POSTGRES_USER: campus_user
+      POSTGRES_PASSWORD: campus_password
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U campus_user -d campus_lending"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SERVER_PORT: 8080
+      DB_URL: jdbc:postgresql://db:5432/campus_lending
+      DB_USERNAME: campus_user
+      DB_PASSWORD: campus_password
+      DDL_AUTO: update
+      JWT_SECRET: campus-equipment-lending-jwt-secret-key-at-least-32-chars
+    ports:
+      - "8080:8080"
